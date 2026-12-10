@@ -9,7 +9,6 @@ function Notes() {
   const [content, setContent] = useState("");
   const [category, setCategory] = useState("");
 
-  // Initialiser la navigation
   const navigate = useNavigate();
 
   // Fonction d'ajout d'une note
@@ -20,13 +19,16 @@ function Notes() {
       title,
       content,
       category,
+      createdAt: new Date().toISOString(),
     };
 
     try {
-      await axios.post(
+      const response = await axios.post(
         "http://localhost:3000/notes",
         nouvelleNote
       );
+
+      console.log("Note ajoutée :", response.data);
 
       alert("Note ajoutée avec succès !");
 
@@ -35,16 +37,17 @@ function Notes() {
       setContent("");
       setCategory("");
 
-      // Retourner à la liste des notes
+      // Retourner à l'accueil
       navigate("/");
 
     } catch (error) {
       console.error("Erreur lors de l'ajout :", error);
+      alert("Impossible d'ajouter la note. Vérifie ton serveur API.");
     }
   };
 
   return (
-    <div>
+    <div className="notes-container">
       <h1>Ajouter une note</h1>
 
       <form onSubmit={handleSubmit}>
@@ -84,6 +87,7 @@ function Notes() {
         </div>
 
         <button type="submit">Ajouter la note</button>
+
         <br />
 
         <Link to="/">Retour à l'accueil</Link>

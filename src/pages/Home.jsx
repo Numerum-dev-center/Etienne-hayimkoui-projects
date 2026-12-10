@@ -8,7 +8,6 @@ function Home() {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
 
@@ -18,7 +17,8 @@ function Home() {
       .then((response) => {
         setNotes(response.data);
       })
-      .catch(() => {
+      .catch((error) => {
+        console.error("Erreur API :", error);
         setError("Impossible de récupérer les notes.");
       })
       .finally(() => {
@@ -26,15 +26,13 @@ function Home() {
       });
   }, []);
 
-  // Supprimer une note avec confirmation
+  // Supprimer une note
   const handleDelete = async (id) => {
     const confirmation = window.confirm(
       "Es-tu sûr de vouloir supprimer cette note ?"
     );
 
-    if (!confirmation) {
-      return;
-    }
+    if (!confirmation) return;
 
     try {
       await axios.delete(`http://localhost:3000/notes/${id}`);
@@ -45,13 +43,13 @@ function Home() {
 
       alert("Note supprimée avec succès !");
     } catch (error) {
-      console.error("Erreur lors de la suppression :", error);
+      console.error(error);
       alert("Impossible de supprimer cette note.");
     }
   };
 
-  // Rechercher et filtrer les notes
-  const filteredNotes = [...notes]
+  // Recherche et filtrage
+  const filteredNotes = notes
     .filter((note) =>
       note.title.toLowerCase().includes(search.toLowerCase())
     )
@@ -65,14 +63,22 @@ function Home() {
     );
 
   return (
-    <div>
-      <h1>Mes notes</h1>
+    <div className="notes-container">
 
-      <Link to="/notes">
-        <button>+ Ajouter une note</button>
-      </Link>
+      <section className="welcome-section">
+        <h1>Bienvenue sur MyNotes !</h1>
 
-      {/* Recherche par titre */}
+        <p>
+          MyNotes est une application simple et pratique
+          qui vous permet de créer, organiser, modifier
+          et retrouver facilement vos notes.
+        </p>
+
+        <Link to="/notes">Ajouter une note</Link>
+      </section>
+
+      <h2>Mes notes</h2>
+
       <input
         type="text"
         placeholder="Rechercher une note..."
@@ -80,7 +86,6 @@ function Home() {
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      {/* Recherche par catégorie */}
       <select
         value={selectedCategory}
         onChange={(e) => setSelectedCategory(e.target.value)}
@@ -89,6 +94,7 @@ function Home() {
         <option value="Formation">Formation</option>
         <option value="Travail">Travail</option>
         <option value="Personnel">Personnel</option>
+        <option value="Études">Études</option>
       </select>
 
       {loading && <p>Chargement des notes...</p>}
@@ -99,16 +105,15 @@ function Home() {
         <p>Aucune note disponible.</p>
       )}
 
-      {!loading && !error && notes.length > 0 &&
-        filteredNotes.length === 0 && (
+      {!loading && !error && filteredNotes.length === 0 &&
+        notes.length > 0 && (
           <p>Aucune note trouvée.</p>
         )}
 
       {!loading && !error &&
         filteredNotes.map((note) => (
-          <div key={note.id}>
+          <div className="note-card" key={note.id}>
             <h2>{note.title}</h2>
-
             <h3>{note.category}</h3>
 
             <p>
@@ -118,10 +123,14 @@ function Home() {
             </p>
 
             <Link to={`/notes/${note.id}`}>
-              <button>Voir détails</button>
+              Voir détails
             </Link>
 
-            <button onClick={() => handleDelete(note.id)}>
+            <button
+              type="button"
+              className="btn-delete"
+              onClick={() => handleDelete(note.id)}
+            >
               Supprimer
             </button>
           </div>

@@ -5,6 +5,13 @@
       "content": "uouihpigpigpihpi",
       "category": "Personnel",
       "id": "Oga77K4A0pQ"
+    },
+    {
+      "title": "Ecole ",
+      "content": "exo de math",
+      "category": "Travail",
+      "createdAt": "2026-12-10T16:43:13.012Z",
+      "id": "Z_XZTCFEDeQ"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
